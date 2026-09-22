@@ -6,8 +6,9 @@ catalog, custom dress orders (7-stage production pipeline), dress rentals
 (fitting + handover, two-payment model), appointment booking, payments via
 PayHere, PDF receipts, and role-based access for Admin / Employee / Customer.
 
-This is the frontend half of the system. The backend (Spring Boot, PostgreSQL)
-lives in a sibling repo, `blanche-bridal-backend`.
+This is the frontend half of the system. The backend (Spring Boot,
+PostgreSQL) lives in a sibling repo,
+[`blanche-bridal-backend`](https://github.com/deelaka-ransilu/blanche-bridal-backend).
 
 ## Tech stack
 
@@ -17,6 +18,80 @@ lives in a sibling repo, `blanche-bridal-backend`.
   JWT access/refresh token pair
 - **Data fetching:** Server Actions (`lib/actions/*.ts`) calling authenticated
   helpers in `lib/api/*.ts`
+
+## Prerequisites
+
+- Node.js 20+ with npm
+- Git
+- The backend running (see below) — this app has no functionality without it
+
+## 1. Clone
+
+```bash
+git clone https://github.com/deelaka-ransilu/blanche-bridal-frontend.git
+cd blanche-bridal-frontend
+```
+
+Also clone and set up the backend if you haven't:
+[`blanche-bridal-backend`](https://github.com/deelaka-ransilu/blanche-bridal-backend)
+(its README covers the database, Flyway migrations, and third-party keys
+shared between both apps).
+
+## 2. Third-party accounts needed first
+
+The frontend only needs the OAuth side of what the backend uses — get these
+from the **same** Google Cloud OAuth 2.0 Client you set up for the backend:
+
+| Service | What you need |
+|---|---|
+| Google Cloud Console | The same OAuth 2.0 Client ID and Client Secret used by the backend, for Google Sign-In on the login page |
+
+(Cloudinary, PayHere, and the Google Calendar service account are
+backend-only — see the backend README.)
+
+## 3. Install dependencies
+
+```bash
+npm install
+```
+
+## 4. Configure environment variables
+
+Create `.env.local` in the project root:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=<a long random string>
+GOOGLE_CLIENT_ID=<same OAuth client id as the backend>
+GOOGLE_CLIENT_SECRET=<same OAuth client secret as the backend>
+```
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Base URL of the running backend |
+| `NEXTAUTH_URL` | This app's own URL |
+| `NEXTAUTH_SECRET` | Signs NextAuth's session JWT — generate your own |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | From Step 2, used for Google Sign-In |
+
+## 5. Run
+
+Make sure the backend is running first (default `http://localhost:8080`),
+then:
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Verifying it's working
+
+1. The landing page loads with product/gallery content (empty until an
+   Admin adds data via the backend).
+2. Register a new customer account, or log in with a seeded one.
+3. Admin features require an Admin-role account to already exist in the
+   database (see backend README).
 
 ## Project structure
 
@@ -34,21 +109,9 @@ src/
 │   ├── auth.ts     NextAuth config
 │   └── auth-guard.ts   Server-side role guard for protected layouts
 ├── types/          TypeScript types mirroring backend DTOs
-└── middleware.ts   Runs before every /admin, /employee, /my request —
+└── proxy.ts         Runs before every /admin, /employee, /my request —
                      proactively refreshes a stale access token
 ```
-
-## Getting started
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000). The backend must be
-running separately (default `http://localhost:8080`) — see `.env` for the
-`NEXT_PUBLIC_API_URL`, `NEXTAUTH_SECRET`, and Google OAuth credentials this
-app expects.
 
 ## Auth architecture (read this before touching login/session code)
 
@@ -78,7 +141,7 @@ since that callback already runs in a writable server context.
 cookie writes from Middleware, Server Actions, or Route Handlers — never
 during a plain Server Component render:
 
-- `middleware.ts` — runs before every protected route, checks if the access
+- `proxy.ts` — runs before every protected route, checks if the access
   token is near expiry, and if so refreshes it against the backend and
   rewrites both the refresh-token cookie and the NextAuth session cookie.
   This is the primary refresh path.
@@ -95,8 +158,20 @@ Server Actions or Route Handlers only — they attach
 `Authorization: Bearer <backendToken>` and retry once via refresh on a
 401/403.
 
+## Troubleshooting
+
+- **Blank data everywhere / network errors** — the backend isn't running;
+  start it first (see backend README).
+- **Google Sign-In fails** — confirm `GOOGLE_CLIENT_ID`/`SECRET` here match
+  exactly what the backend has configured.
+- **Logged out unexpectedly** — check the backend's refresh token cookie
+  hasn't expired or been rotated out of sync; see the Auth architecture
+  section above.
+
 ## Deploy
 
-Deployed on [Vercel](https://vercel.com). See the
+Deployed on [Vercel](https://vercel.com). Set the same environment variables
+from Step 4 in the Vercel project settings, updating `NEXTAUTH_URL` and
+`NEXT_PUBLIC_API_URL` to production domains. See the
 [Next.js deployment docs](https://nextjs.org/docs/app/building-your-application/deploying)
 for details.
