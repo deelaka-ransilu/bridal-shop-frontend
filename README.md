@@ -1,8 +1,10 @@
-# Blanche Bridal — Frontend
+# Bridal Shop Management System — Frontend
+
+> **New here?** Follow the [quick start guide](https://github.com/deelaka-ransilu/bridal-shop-backend/blob/main/docs/QUICKSTART.md) to run the backend, database and this frontend together.
 
 The modern, responsive web application for **Blanche Bridal**, a Smart Bridal Assistance and Boutique Management System engineered for a luxury bridal boutique in Sri Lanka. It delivers a high-end customer storefront, a customer self-service bridal portal, a dedicated employee workstation for dressmakers, and an administrative ERP dashboard supporting ready-to-wear gown sales, bespoke dress production tracking (7-stage pipeline), bridal gown rentals with two-stage split payments, appointment booking synchronized with Google Calendar, and PayHere checkout integration.
 
-This repository represents the frontend client. The backend REST service (Spring Boot 3, PostgreSQL, Flyway) is located in the sibling repository: [`blanche-bridal-backend`](https://github.com/deelaka-ransilu/blanche-bridal-backend).
+This repository represents the frontend client. The backend REST service (Spring Boot 3, PostgreSQL, Flyway) is located in the sibling repository: [`bridal-shop-backend`](https://github.com/deelaka-ransilu/bridal-shop-backend).
 
 ---
 
@@ -87,7 +89,7 @@ This repository represents the frontend client. The backend REST service (Spring
   node -v
   ```
 - **Package Manager:** npm (included with Node.js) or pnpm.
-- **Backend Service:** The [`blanche-bridal-backend`](https://github.com/deelaka-ransilu/blanche-bridal-backend) service running on `http://localhost:8080`.
+- **Backend Service:** The [`bridal-shop-backend`](https://github.com/deelaka-ransilu/bridal-shop-backend) service running on `http://localhost:8080`.
 
 ---
 
@@ -179,8 +181,8 @@ NEXT_PUBLIC_PAYHERE_SANDBOX=true
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/deelaka-ransilu/blanche-bridal-frontend.git
-   cd blanche-bridal-frontend
+   git clone https://github.com/deelaka-ransilu/bridal-shop-frontend.git
+   cd bridal-shop-frontend
    ```
 
 2. **Install project dependencies:**
